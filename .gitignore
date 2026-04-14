@@ -1,0 +1,10 @@
+# Markdown (exclude all except README)
+*.md
+!README.md
+
+# Claude
+.claude/
+
+# Build artifacts
+lexer
+*.o
