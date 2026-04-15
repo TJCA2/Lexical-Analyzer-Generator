@@ -1,5 +1,6 @@
 #pragma once
-#include <fstream>
+#include <istream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -8,7 +9,12 @@ public:
     static const int END = -1;
 
     explicit InputBuffer(const std::string& filename);
-    ~InputBuffer();
+
+    // Construct from an in-memory string (used by the WASM build).
+    static InputBuffer FromString(const std::string& content);
+
+    InputBuffer(InputBuffer&&) = default;
+    InputBuffer& operator=(InputBuffer&&) = default;
 
     int  GetChar();
     void UngetChar(int c);
@@ -16,7 +22,8 @@ public:
     int  GetLineNumber() const { return line_; }
 
 private:
-    std::ifstream    file_;
-    std::vector<int> unget_stack_;
-    int              line_ = 1;
+    InputBuffer() = default;
+    std::unique_ptr<std::istream> stream_;
+    std::vector<int>              unget_stack_;
+    int                           line_ = 1;
 };

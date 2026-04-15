@@ -1,7 +1,6 @@
 #include "parser.h"
-#include <iostream>
-#include <cstdlib>
 #include <set>
+#include <stdexcept>
 
 SpecParser::SpecParser(SpecLexer& lexer) : lexer_(lexer) {}
 
@@ -54,8 +53,7 @@ SpecToken SpecParser::Expect(SpecTokenType type, const std::string& context) {
 
 void SpecParser::SyntaxError(const std::string& msg, int line) {
     if (line > 0)
-        std::cerr << "spec error (line " << line << "): " << msg << "\n";
+        throw std::runtime_error("spec error (line " + std::to_string(line) + "): " + msg);
     else
-        std::cerr << "spec error: " << msg << "\n";
-    std::exit(1);
+        throw std::runtime_error("spec error: " + msg);
 }

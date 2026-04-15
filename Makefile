@@ -5,7 +5,17 @@ TARGET  := lexer
 SRCS    := main.cc inputbuf.cc lexer.cc parser.cc nfa.cc dfa.cc scanner.cc
 OBJS    := $(SRCS:.cc=.o)
 
-.PHONY: all clean test asan
+# WebAssembly build (requires Emscripten: https://emscripten.org)
+WASM_SRCS  := web_main.cc inputbuf.cc lexer.cc parser.cc nfa.cc dfa.cc scanner.cc
+WASM_FLAGS := -O2 -std=c++17 -fexceptions \
+              -s WASM=1 \
+              -s MODULARIZE=1 \
+              -s EXPORT_NAME='"LexerModule"' \
+              -s EXPORTED_FUNCTIONS='["_run_lexer"]' \
+              -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap"]' \
+              -s ALLOW_MEMORY_GROWTH=1
+
+.PHONY: all clean test asan wasm
 
 all: $(TARGET)
 
@@ -23,6 +33,10 @@ parser.o:   parser.cc parser.h lexer.h
 nfa.o:      nfa.cc nfa.h parser.h
 dfa.o:      dfa.cc dfa.h nfa.h
 scanner.o:  scanner.cc scanner.h dfa.h inputbuf.h
+
+wasm: $(WASM_SRCS)
+	@mkdir -p docs
+	em++ $(WASM_FLAGS) -o docs/lexer.js $(WASM_SRCS)
 
 clean:
 	rm -f $(OBJS) $(TARGET)

@@ -1,14 +1,19 @@
 #include "inputbuf.h"
+#include <fstream>
+#include <sstream>
 #include <stdexcept>
 
 InputBuffer::InputBuffer(const std::string& filename) {
-    file_.open(filename);
-    if (!file_.is_open())
+    auto f = std::make_unique<std::ifstream>(filename);
+    if (!f->is_open())
         throw std::runtime_error("Cannot open file: " + filename);
+    stream_ = std::move(f);
 }
 
-InputBuffer::~InputBuffer() {
-    file_.close();
+InputBuffer InputBuffer::FromString(const std::string& content) {
+    InputBuffer buf;
+    buf.stream_ = std::make_unique<std::istringstream>(content);
+    return buf;
 }
 
 int InputBuffer::GetChar() {
@@ -18,8 +23,8 @@ int InputBuffer::GetChar() {
         if (c == '\n') line_++;
         return c;
     }
-    int c = file_.get();
-    if (c == std::ifstream::traits_type::eof())
+    int c = stream_->get();
+    if (c == std::istream::traits_type::eof())
         return END;
     if (c == '\n') line_++;
     return c;
@@ -33,6 +38,6 @@ void InputBuffer::UngetChar(int c) {
 
 bool InputBuffer::EndOfInput() {
     if (!unget_stack_.empty()) return false;
-    int c = file_.peek();
-    return c == std::ifstream::traits_type::eof();
+    int c = stream_->peek();
+    return c == std::istream::traits_type::eof();
 }

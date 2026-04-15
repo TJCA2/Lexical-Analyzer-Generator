@@ -1,10 +1,11 @@
-# Markdown (exclude all except README)
+# Markdown (exclude all except README and EXPLAINER)
 *.md
 !README.md
-
-# Claude
-.claude/
+EXPLAINER.md
 
 # Build artifacts
 lexer
 *.o
+
+docs/lexer.js
+docs/lexer.wasm

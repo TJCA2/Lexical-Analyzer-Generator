@@ -1,6 +1,5 @@
 #include "nfa.h"
 #include <iostream>
-#include <cstdlib>
 #include <stdexcept>
 #include <algorithm>
 
@@ -14,9 +13,9 @@ int NFABuilder::NewState() {
 
 void NFABuilder::RegexError(const std::string& msg,
                             const std::string& regex, size_t pos) {
-    std::cerr << "regex error at position " << pos
-              << " in '" << regex << "': " << msg << "\n";
-    std::exit(1);
+    throw std::runtime_error(
+        "regex error at position " + std::to_string(pos) +
+        " in '" + regex + "': " + msg);
 }
 
 // ── Thompson primitives ───────────────────────────────────────────────────────
@@ -71,10 +70,8 @@ NFA NFABuilder::BuildOptional(NFA n) {
 }
 
 NFA NFABuilder::BuildCharSet(const std::vector<int>& chars) {
-    if (chars.empty()) {
-        std::cerr << "regex error: empty character class\n";
-        std::exit(1);
-    }
+    if (chars.empty())
+        throw std::runtime_error("regex error: empty character class");
     int s = NewState(), a = NewState();
     for (int c : chars)
         states_[s].transitions[c].push_back(a);
@@ -86,10 +83,8 @@ NFA NFABuilder::BuildCharSet(const std::vector<int>& chars) {
 NFA NFABuilder::BuildFromRegex(const std::string& regex,
                                const std::string& token_type,
                                int                priority) {
-    if (regex.empty()) {
-        std::cerr << "regex error: empty pattern for token '" << token_type << "'\n";
-        std::exit(1);
-    }
+    if (regex.empty())
+        throw std::runtime_error("regex error: empty pattern for token '" + token_type + "'");
     size_t pos = 0;
     NFA n = ParseRegex(regex, pos);
     if (pos != regex.size())
